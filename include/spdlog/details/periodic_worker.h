@@ -21,6 +21,10 @@ class SPDLOG_API periodic_worker
 {
 public:
     periodic_worker(const std::function<void()> &callback_fun, std::chrono::seconds interval);
+    // Backport of upstream commit fe79bfcc (v1.14.0): expose the worker thread
+    // so callers can apply pthread_setaffinity_np / pthread_setname_np after
+    // the periodic_flusher is constructed via spdlog::flush_every.
+    std::thread &get_thread() { return worker_thread_; }
     periodic_worker(const periodic_worker &) = delete;
     periodic_worker &operator=(const periodic_worker &) = delete;
     // stop the worker thread and join it

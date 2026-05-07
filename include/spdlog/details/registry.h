@@ -63,6 +63,14 @@ public:
 
     void flush_every(std::chrono::seconds interval);
 
+    // Backport of upstream commit fe79bfcc (v1.14.0): expose the periodic flusher
+    // so callers can pin its thread (see periodic_worker::get_thread).
+    std::unique_ptr<periodic_worker> &get_flusher()
+    {
+        std::lock_guard<std::mutex> lock(flusher_mutex_);
+        return periodic_flusher_;
+    }
+
     void set_error_handler(err_handler handler);
 
     void apply_all(const std::function<void(const std::shared_ptr<logger>)> &fun);
